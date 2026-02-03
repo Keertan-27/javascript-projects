@@ -3,6 +3,19 @@ let reset = document.querySelector('#reset');
 let turnX = true; // X starts first
 let gameOver = false; // Game is not over initially
 
+let scoreX = 0;
+let scoreO = 0;
+let scoreDraw = 0;
+let scoreXSpan = document.getElementById('score-x');
+let scoreOSpan = document.getElementById('score-o');
+let scoreDrawSpan = document.getElementById('score-draw');
+
+function updateScoreboard() {
+    scoreXSpan.textContent = `X Wins: ${scoreX}`;
+    scoreOSpan.textContent = `O Wins: ${scoreO}`;
+    scoreDrawSpan.textContent = `Draws: ${scoreDraw}`;
+}
+
 
 let winningCombinations = [
   [0, 1, 2],
@@ -15,9 +28,10 @@ let winningCombinations = [
   [2, 4, 6]
 ];
 
+
 boxes.forEach((box) => {
     box.addEventListener('click', () => {
-
+        if (gameOver || box.innerText) return;
         if(turnX) {
             box.innerText = 'X';
             turnX = false; // Switch turn to O
@@ -27,19 +41,42 @@ boxes.forEach((box) => {
             turnX = true; // Switch turn to X
         }
         box.disabled = true // Disable the box after click   
-
         checkWin();
+        checkDraw();
     });
 });
+
 
 
 const checkWin = () => {
     for(let pattern of winningCombinations) {
         if(boxes[pattern[0]].innerText && boxes[pattern[0]].innerText === boxes[pattern[1]].innerText && boxes[pattern[0]].innerText === boxes[pattern[2]].innerText) {
-            alert(`Player ${boxes[pattern[0]].innerText} wins!`);
+            let winner = boxes[pattern[0]].innerText;
+            alert(`Player ${winner} wins!`);
             gameOver = true;
-            break;
+            if (winner === 'X') scoreX++;
+            else if (winner === 'O') scoreO++;
+            updateScoreboard();
+            return;
         }
     }
 };
+
+const checkDraw = () => {
+    if (!gameOver && Array.from(boxes).every(box => box.innerText)) {
+        alert('Draw!');
+        scoreDraw++;
+        updateScoreboard();
+        gameOver = true;
+    }
+};
+
+reset.addEventListener('click', () => {
+    boxes.forEach(box => {
+        box.innerText = '';
+        box.disabled = false;
+    });
+    turnX = true;
+    gameOver = false;
+});
 
